@@ -1,0 +1,288 @@
+\documentclass[12pt, letterpaper]{article}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[ruled, linesnumbered]{algorithm2e}
+
+% index
+\makeindex
+\newcommand{\defind}[1]{{\bf{#1}\index{#1}}}
+\newcommand{\defnoind}[1]{{\bf{#1}}}
+\newcommand{\modind}[2]{{\bf{#1}\index{#2}}}
+
+% counters
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+\newcounter{Def}
+
+
+% theorem style
+%%\renewcommand{\theDef}{\arabic{section}.\arabic{subsection}.\arabic{Def}}
+
+\newtheoremstyle{upright}
+{1.5em}
+{1.5em}
+{\upshape} % rather than \itshape
+{}
+{\bfseries}
+{:}
+{1em}
+{}
+\theoremstyle{upright}
+
+
+% Mathenvironments
+\newtheorem{Theorem}[Def]{Theorem}
+\newtheorem{Example}[Def]{Example}
+\newtheorem{Remark}[Def]{Remark}
+\newtheorem{Corollary}[Def]{Corollary}
+\newtheorem{Application}[Def]{Application}
+\newtheorem{Definition}[Def]{Definition}
+\newtheorem{Lemma}[Def]{Lemma}
+\newtheorem{Proposition}[Def]{Proposition}
+\newtheorem{Notation}[Def]{Notation}
+\newtheorem{Algorithm}[Def]{Algorithm}
+
+\title{The mathematical structure of contemporary AI}
+\author{Sojemand}
+\date{February 2026}
+
+\begin{document}
+\maketitle
+
+\section{A library of Babel}
+
+\begin{Notation} Let $M$ be a countable set. We denote the set of discrete probability measures over $M$ as
+  \[ \mathcal{M}(M) := \{ \, \mu : \mathcal{P}(M) \rightarrow [0,1] \; | \; \mu \text{ is a probability measure } \, \}. \]
+  Since M carries the discrete $\sigma$-algebra $\mathcal{P}(M)$, any measure $\mu \in \mathcal{M}(M)$ is uniquely determined by its values on singletons $\{m\}, m \in M$. We may therefore identify each such measure with a function $\mu : M \rightarrow [0,1]$ and define the set of normalized probability measures as
+  \[ \mathcal{M}_1(M) := \{ \, \mu : M \rightarrow [0,1] \; | \; \sum_{m\in M} \mu(m) = 1 \, \}. \]
+\end{Notation}
+
+\begin{Definition} Let $\mathbb{T}$ be a token set.
+  A next-token generative language model over $\mathbb{T}$ with context size $c \in \mathbb{N}$ is a map
+  \[ G : \mathbb{T}^c \rightarrow P(\mathbb{T}). \]
+\end{Definition}
+
+From now on we will refer to a next-token generative language models simply as model.
+
+\begin{Example} Let $\mathbb{T}$ be a token set. An $n$-gram is the model
+  \begin{align*}
+    G_{M,n}& : \mathbb{T}^n \rightarrow \mathcal{M}_1(\mathbb{T})\\
+    G_{M,n}&(w) = M(w)
+  \end{align*}
+\end{Example}
+
+\begin{Definition} Let $\mathbb{T}$ be a token set. A decoder for $\mathbb{T}$ is a program
+  \[ D : P(\mathbb{T}) \rightarrow \mathbb{T}. \]
+\end{Definition}
+
+\begin{Example} Let $\mathbb{T}$ be a token set.
+  \begin{itemize}
+  \item
+    \begin{align*}
+      D_{samp}& : \mathcal{M}_1(\mathbb{T}) \rightarrow \mathbb{T}\\
+      D_{samp}&(h) = t \text{ where $t$ is sampled from $h$ using a (pseudo)random generator}.
+    \end{align*}
+  \item Let $\mathbb{T}$ be ordered.
+    \begin{align*}
+      D_{\max}& : \mathcal{M}_1(\mathbb{T}) \rightarrow \mathbb{T}\\
+      D_{\max}&(h) = t \text{ where $t$ is the first element in $\mathbb{T}$ with $h(t) = \max(h(\mathbb{T}))$ }.
+    \end{align*}
+  \end{itemize}
+\end{Example}
+
+\begin{Algorithm} Let $\mathbb{T}$ be a token set with a special token $\mathbb{B} \in \mathbb{T}$. 
+  Let $G : \mathbb{T}^c \rightarrow P(\mathbb{T})$ be a next-token generative language model over $\mathbb{T}$ with context size $c$, and let $D : P(\mathbb{T}) \rightarrow \mathbb{T}$ be a decoder. We define the program $\mathit{Iterate}_{G,D} : \mathbb{T}^c \rightarrow \mathbb{T}^*$ as follows.
+
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\KwIn{$p \in \mathbb{T}^c$}
+\KwOut{$\mathit{output} \in \mathbb{T}^*$}
+$\mathit{input} \leftarrow p$\;
+$\mathit{output} \leftarrow \epsilon$\;
+$\mathit{nextToken} \leftarrow D(G(\mathit{input}))$\;
+\While{$\mathit{nextToken} \neq \mathbb{B}$}{
+  $\mathit{input} \leftarrow \mathit{input}_2 \cdots \mathit{input}_c \cdot \mathit{nextToken}$\;
+  $\mathit{output} \leftarrow \mathit{output} \cdot \mathit{nextToken}$\;
+  $\mathit{nextToken} \leftarrow D(G(\mathit{input}))$\;
+}
+\Return{$\mathit{output}$}
+\end{algorithm}
+\begin{itemize}
+\item $\mathbb{B}$ is called the blank token, padding token or end of text token.
+\item the input $p \in \mathbb{T}^c$ is called the system prompt.
+\end{itemize}
+\end{Algorithm}
+
+\begin{Example} 
+  
+\end{Example}
+
+\section{Neural Networks}
+
+\section{Autograd and Categories}
+
+\begin{Definition} The categoy Diff consists of vector spaces as objects and maps where the total derivative exists for every point.
+  
+\end{Definition}
+
+\begin{Notation} Let $X$ be an $\mathbb{R}$ vector space and let $x$ be a point in $X$.
+
+  We note the directions around $x$ as $D_xX = X$.
+  If we only deal with a single direction around $x$, we note this element as $dx \in D_xX$
+\end{Notation}
+
+\begin{Definition} Let $X$ and $Y$ be $\mathbb{R}$-vector spaces. Let $f : X \rightarrow Y$ be a differentiable map.
+  We note the total differential of $f$ at $x \in X$ as $D_xf : D_xX \rightarrow D_{f(x)}Y$.
+\end{Definition}
+
+\begin{Proposition} The total derivative satisfies the chain rule
+    \[
+      D_x(g \circ f) = D_{f(x)}g \circ D_xf
+    \]
+    for $f : X \rightarrow Y$ and $g : Y \rightarrow Z$.
+\end{Proposition}
+
+
+
+\begin{Remark} The total differential defines a functor
+  \begin{align*}
+        D : \mathit{Diff}^* &\rightarrow \mathbb{R}-\mathit{Vect}\\
+                      (X,x) &\mapsto D_xX\\
+                (f : X \rightarrow Y) &\mapsto D_xf.
+  \end{align*}
+  The functoriality of $D$ ensured by the chain rule.
+\end{Remark}
+
+
+
+\begin{Definition} A differential morphism $f : X \rightarrow Y$ with parameters in $P$ is a map
+  \[
+    f : P \times X \rightarrow Y, \quad (p,x) \mapsto f_p(x)
+  \]
+  such that the total differentials $D_x\;f_p(-) : DX \rightarrow DY$ and $D_p\;f_{(-)}(x) : DP \rightarrow DY$ exist.
+\end{Definition}
+
+\begin{Example}
+  Let $f_p : \mathbb{R} \rightarrow \mathbb{R}, \quad x \mapsto px^2$, with parameter $p \in \mathbb{R}$.
+  Then the differentials are
+  \begin{align*}
+    D(f_p(-))_x &: D_x\mathbb{R} \rightarrow D_{f_p(x)}\mathbb{R}, \quad dx \mapsto 2px \cdot dx
+  \end{align*}
+  and
+  \begin{align*}
+    D(f_{(-)}(x))_p &: D_p\mathbb{R} \rightarrow D_{f_p(x)}\mathbb{R}, \quad dp \mapsto x^2
+  \end{align*}
+\end{Example}
+
+\begin{Lemma} Let $f : X \times Y \rightarrow Z$ then
+  \[
+    D_{x,y}f = D_x(f\circ\pi_X) + D_y(f\circ\pi_Y)
+  \]
+\end{Lemma}
+
+\begin{Definition} Let $f_p : X \rightarrow Y$ and $g_q : Y \rightarrow Z$ be differentiable morphisms. Their composition defines the differential morphism
+  \[
+    g \circ f : (Q \times P) \times X \rightarrow Z, \quad ((q,p),x) \mapsto g_q(f_p(x))
+  \]
+  with differentials
+  \begin{align*}
+    D_x((g \circ f)_{q,p}(-))& : DX \rightarrow DZ\\
+    D_x((g \circ f)_{q,p}(-))& \quad \overset{\text{def.}}{=} \quad D_x(g_q \circ f_p(-)) \; \overset{\text{chain rule}}{=} \; D(g_q)_{f_p(x)} \circ Df_p
+  \end{align*}
+  and
+  \begin{align*}
+    D_{q,p}((g \circ f)_{(-,-)}(x))& : D(Q \times P) \rightarrow DZ\\
+    D_{q,p}((g \circ f)_{(-,-)}(x))& \overset{\text{def.}}{=} D_{q,p}(g_{(-)}(f_{(-)}(x)))\\
+                              & \overset{?}{=} D_q(g_{(-)}(f_p(x))) + D_p(g_q\circ f_{(-)}(x))\\ 
+                              & \overset{\text{chain rule}}{=} D_q(g_{(-)}(f_p(x))) + D_{f_p(x)}(g_q(-)) \circ D_p (f_{(-)}(x))
+  \end{align*}
+  
+\end{Definition}
+
+\begin{Corollary} Forms a category TODO
+  
+\end{Corollary}
+
+\section{Reverse and Forward mode differentiation}
+
+\section{Stochastic Gradient Descent}
+
+\begin{Definition} Loss function: $L : Y \times Y \rightarrow \mathbb{R}$
+  
+\end{Definition}
+
+\begin{Example}
+  
+\end{Example}
+
+\begin{Definition} Let $f_p : X \rightarrow Y$
+  \begin{itemize}
+  \item Training Dataset: $S \subseteq X \times Y$
+  \item Batch of size $n$: $B \in (X \times Y)^n$
+  \item Batch loss:
+    \begin{align*}
+      Lf_p& : (X \times Y)^n \rightarrow \mathbb{R}\\
+      Lf_p&(B) :=\sum^n_{i = 1} L(f_p(x_i),y_i)
+    \end{align*}
+  \end{itemize}
+\end{Definition}
+
+\begin{Algorithm} Let $M : P \times X \rightarrow Y$ and $L : Y \times Y \rightarrow \mathbb{R}$\\
+  \begin{algorithm}[H]
+    \DontPrintSemicolon
+    \KwIn{$\mathit{epochs} \in \mathbb{N},\; \mathit{learningRate} \in (0,\infty], \; batchSize \in \mathbb{N}$}
+    \KwOut{$\mathit{weights} \in P$}
+    $\mathit{weights} \leftarrow \mathit{rand}_{P}$\;
+    \For{$epochs$}{
+      $\mathit{batch} \leftarrow \mathit{rand}_{S^{batchSize}}$\;
+      $\mathit{gradient} \leftarrow D_p(Lf_{(-)}(B))$\;
+      $\mathit{weights} \leftarrow \mathit{weights} - \mathit{gradient} * \mathit{learningRate}$\; 
+    }
+    \Return{$\mathit{weights}$}
+  \end{algorithm}
+\end{Algorithm}
+
+\section{A simple Classifier}
+
+\begin{Example} explain MNIST
+  
+\end{Example}
+
+\begin{Example}
+  
+\end{Example}
+
+
+\section{Transformers}
+
+\begin{Definition}
+  \begin{align}
+    \item embedding:
+    \begin{align*}
+      E_p : \mathbb{T} \rightarrow \mathbb{R}^d, \quad p \in \mathbb{R}^\mathbb{T}
+      E_p(t) = p(t)
+    \end{align*}
+
+    \item attention:
+    \[ A_{Q,K}(t)_{i,j} = \frac{(Q_i \cdot K_j)}{\sqrt(d)} \]
+    \item feed forward layer:
+    \[ Aff_{W,b}(x) = W(x) + b \]
+    \item
+    \[ FFL = Aff \circ soft \circ Aff \]
+    \item
+
+    \item transformer with context size $c$:
+    \begin{align*}
+      M : \mathbb{T}^c \rightarrow P(\mathbb{T})\\
+      M(t) = A_{Q,K}(t)
+    \end{align*}
+  \end{align}
+\end{Definition}
+
+\end{document}
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:
